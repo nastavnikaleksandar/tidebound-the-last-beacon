@@ -1,0 +1,6 @@
+[
+  { "name": "1-cover.jpg", "query": "?shot=cover" },
+  { "name": "2-ebb.jpg", "query": "?shot=ebb" },
+  { "name": "3-flood.jpg", "query": "?shot=crossing" },
+  { "name": "4-beacon.jpg", "query": "?shot=beacon" }
+]
