@@ -11,6 +11,7 @@ A compact archipelago adventure about reading the tide, finding three pieces of 
 ## Play
 
 - Move with **WASD** or the **arrow keys**.
+- Press **SPACE** near the moored skiff at Greyhook to board; press it again on an island shore to disembark. You can sail across open water, but must be on foot to speak with Mara or collect lens pieces.
 - Press **E** near the keeper, a lens shard, or the beacon.
 - Press **R** to restart.
 - The outer salt road is walkable at ebb and submerged at flood. If the water rises before you reach the next shard, wait on an island for the next ebb.
@@ -27,4 +28,8 @@ Then open `http://localhost:8080`. The game files are in `game/`; `main.ts` pack
 
 ## Screenshots
 
-`shots.json` lists four deterministic capture states: the voyage start, the open salt road, a flood-tide crossing with two lens pieces recovered, and the restored beacon.
+`shots.json` lists four deterministic capture states: the voyage start, an open-water skiff crossing, a flood-tide crossing with two lens pieces recovered, and the restored beacon.
+
+## Local checks
+
+Run the deterministic skiff and tide checks with `node --test tests/skiff.test.mjs`.

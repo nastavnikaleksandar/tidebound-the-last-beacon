@@ -62,6 +62,31 @@ function beacon(ctx, x, y, lit, time) {
   if (lit) { ctx.save(); ctx.globalAlpha = .13 + Math.sin(time * 2) * .025; const g=ctx.createRadialGradient(x,y-25,5,x,y-25,178); g.addColorStop(0,'#fff3bd');g.addColorStop(1,'#fff3bd00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-25,178,0,Math.PI*2);ctx.fill();ctx.restore(); }
 }
 
+function keeper(ctx, x, y, time) {
+  // Mara stands beside the Greyhook notice post, facing the harbour path.
+  ctx.fillStyle='#092a3488';ctx.beginPath();ctx.ellipse(x,y+10,11,5,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#4c6960';ctx.fillRect(x-7,y-11,14,18);
+  ctx.fillStyle='#d7a56d';ctx.beginPath();ctx.arc(x,y-16,6,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#e2d2a1';ctx.beginPath();ctx.arc(x,y-18,7,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f1d790';ctx.fillRect(x-12,y-31,24,2);
+  ctx.fillStyle='#fff0c7';ctx.font='700 9px ui-sans-serif,system-ui';ctx.textAlign='center';ctx.shadowColor='#082a37';ctx.shadowBlur=6;ctx.fillText('MARA',x,y-36);ctx.shadowBlur=0;
+  ctx.globalAlpha=.45+Math.sin(time*2)*.12;ctx.fillStyle='#f2d98f';ctx.beginPath();ctx.arc(x+10,y-5,2,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+}
+
+function skiff(ctx, x, y, heading, moving, time) {
+  ctx.save();ctx.translate(x,y);ctx.rotate(heading||0);
+  if(moving){ctx.strokeStyle='#c6e7dc88';ctx.lineWidth=2;for(let i=1;i<=3;i++){const drift=8+i*9+Math.sin(time*5+i)*2;ctx.beginPath();ctx.moveTo(-drift,-i*4);ctx.quadraticCurveTo(-drift-9,0,-drift, i*4);ctx.stroke();}}
+  ctx.fillStyle='#082c3a88';ctx.beginPath();ctx.ellipse(0,10,24,8,0,0,Math.PI*2);ctx.fill();
+  // Narrow clinker-built hull, pointed at the bow.
+  ctx.fillStyle='#704b35';ctx.beginPath();ctx.moveTo(26,0);ctx.lineTo(15,9);ctx.quadraticCurveTo(0,13,-18,8);ctx.lineTo(-25,0);ctx.lineTo(-17,-8);ctx.quadraticCurveTo(1,-11,17,-7);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#d5ad70';ctx.lineWidth=2;ctx.stroke();ctx.strokeStyle='#a9794b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-16,0);ctx.lineTo(19,0);ctx.moveTo(-11,-5);ctx.lineTo(-11,6);ctx.stroke();
+  ctx.fillStyle='#ddc38c';ctx.fillRect(-3,-3,9,6);
+  ctx.strokeStyle='#e4d5ae';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-5);ctx.lineTo(13,-15);ctx.stroke();
+  ctx.fillStyle='#f2e6c5';ctx.beginPath();ctx.moveTo(-10,-6);ctx.lineTo(9,-13);ctx.lineTo(5,-2);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#c99a62';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-10,4);ctx.lineTo(-23,14);ctx.stroke();
+  ctx.restore();
+}
+
 export function drawWorld(ctx, state, time) {
   ctx.clearRect(0,0,SIZE.w,SIZE.h);
   const bg=ctx.createLinearGradient(0,0,0,SIZE.h);bg.addColorStop(0,'#174858');bg.addColorStop(.57,'#176078');bg.addColorStop(1,'#0c4358');ctx.fillStyle=bg;ctx.fillRect(0,0,SIZE.w,SIZE.h);
@@ -82,6 +107,8 @@ export function drawWorld(ctx, state, time) {
   building(ctx,354,397,'#a95f48',.88);building(ctx,408,425,'#b96e50',.78);building(ctx,435,371,'#8e5947',.68);
   ctx.fillStyle='#244e52';ctx.beginPath();ctx.ellipse(285,457,34,18,-.2,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#b6d3c577';ctx.lineWidth=2;ctx.stroke();
   ctx.fillStyle='#e5cc91';ctx.fillRect(279,442,13,26);ctx.fillStyle='#c57951';ctx.beginPath();ctx.moveTo(276,443);ctx.lineTo(285,431);ctx.lineTo(295,443);ctx.closePath();ctx.fill();
+  if(!state.sailing)skiff(ctx,state.skiff.x,state.skiff.y,-.12,false,time);
+  keeper(ctx,393,399,time);
   label(ctx,'Greyhook',386,485,'keepers’ village');
   // Pinewatch ridge and old stone ring.
   ctx.fillStyle='#526d60';ctx.beginPath();ctx.moveTo(518,293);ctx.lineTo(553,211);ctx.lineTo(580,276);ctx.lineTo(604,222);ctx.lineTo(629,302);ctx.closePath();ctx.fill();
@@ -103,10 +130,15 @@ export function drawWorld(ctx, state, time) {
   // Painted sea lanes lead the eye from home to the beacon.
   ctx.save();ctx.setLineDash([3,10]);ctx.lineWidth=2;ctx.strokeStyle='#d4e9d044';ctx.beginPath();ctx.moveTo(426,385);ctx.quadraticCurveTo(720,197,945,221);ctx.stroke();ctx.restore();
   // Player has a clear silhouette and a ground shadow.
-  ctx.fillStyle='#092a3488';ctx.beginPath();ctx.ellipse(state.player.x,state.player.y+11,14,7,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#e5b66f';ctx.beginPath();ctx.ellipse(state.player.x,state.player.y-4,9,13,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4e6bf';ctx.beginPath();ctx.arc(state.player.x,state.player.y-12,6,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#435856';ctx.beginPath();ctx.arc(state.player.x,state.player.y-13,6,Math.PI,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff1c4';ctx.beginPath();ctx.arc(state.player.x+2,state.player.y-12,1.3,0,Math.PI*2);ctx.fill();
+  if(state.sailing){
+    skiff(ctx,state.skiff.x,state.skiff.y,state.heading,state.moving,time);
+    ctx.fillStyle='#e5b66f';ctx.beginPath();ctx.ellipse(state.player.x-2,state.player.y-1,7,10,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4e6bf';ctx.beginPath();ctx.arc(state.player.x-2,state.player.y-10,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#435856';ctx.beginPath();ctx.arc(state.player.x-2,state.player.y-11,5,Math.PI,Math.PI*2);ctx.fill();
+  } else {
+    ctx.fillStyle='#092a3488';ctx.beginPath();ctx.ellipse(state.player.x,state.player.y+11,14,7,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#e5b66f';ctx.beginPath();ctx.ellipse(state.player.x,state.player.y-4,9,13,0,0,Math.PI*2);ctx.fill();ctx.fillStyle='#f4e6bf';ctx.beginPath();ctx.arc(state.player.x,state.player.y-12,6,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#435856';ctx.beginPath();ctx.arc(state.player.x,state.player.y-13,6,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff1c4';ctx.beginPath();ctx.arc(state.player.x+2,state.player.y-12,1.3,0,Math.PI*2);ctx.fill();
+  }
   // Soft chart edge vignette and a north mark.
   const v=ctx.createRadialGradient(640,400,270,640,400,780);v.addColorStop(0,'#001b2600');v.addColorStop(1,'#061e2b65');ctx.fillStyle=v;ctx.fillRect(0,0,SIZE.w,SIZE.h);
 }

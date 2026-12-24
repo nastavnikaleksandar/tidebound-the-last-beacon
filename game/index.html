@@ -36,6 +36,8 @@
     #tidenote { margin-top: 7px; color: #92b6b0; font-size: 10px; }
     #bottom { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 10px 16px; border-radius: 24px; background: #092b3acc; border: 1px solid #d7e5cb40; color: #c7d8cd; font-size: 11px; letter-spacing: .03em; white-space: nowrap; }
     #bottom b { color: #f7d99b; }
+    #travel { display:inline-block; margin-right:10px; padding:4px 8px; border:1px solid #e8c47e66; border-radius:12px; color:#f4d493; font-size:9px; letter-spacing:.12em; }
+    #travel.sailing { background:#d4c08d22; color:#c8eee2; }
     #toast { position: absolute; top: 24%; left: 50%; transform: translate(-50%,-10px); opacity: 0; transition: .3s; padding: 12px 20px; border: 1px solid #e9ce8d77; background: #092d3beF; border-radius: 8px; font: 700 14px Georgia,serif; }
     #toast.show { opacity: 1; transform: translate(-50%,0); }
     #start { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: auto; background: linear-gradient(90deg,#082c3ccc,#082c3c66 52%,#082c3c66),linear-gradient(0deg,#062a39aa,transparent 64%); }
@@ -53,16 +55,16 @@
   </style>
 </head>
 <body>
-  <canvas id="world" aria-label="A hand-drawn archipelago map. Use WASD or arrow keys to explore, and E to interact."></canvas>
+  <canvas id="world" aria-label="A hand-drawn archipelago map. Use WASD or arrow keys to walk or sail, SPACE to board or leave the skiff at shore, and E to interact on foot."></canvas>
   <div id="ui">
     <div class="top"><div class="brand">NORTH SEA CHRONICLES<strong>TIDEBOUND</strong><div class="island-name">THE LAST BEACON · OUTER REACH</div></div>
       <div id="compass" class="panel"><div class="label">WAYFINDER</div><div class="needle">✣</div><div class="target" id="target">THE BEACON</div></div></div>
     <div id="left" class="panel"><div class="eyebrow">YOUR CHART</div><div id="quest">Wake the old signal</div><div id="detail">Find the keeper in Greyhook village. The beacon has been dark for a generation.</div><div id="steps"><i class="step"></i><i class="step"></i><i class="step"></i></div></div>
     <div id="tidebox" class="panel"><div class="tidehead"><span>THE LIVING TIDE</span><span id="tide">EBB</span></div><div class="track"><div id="fill"></div></div><div id="tidenote">The salt road is open</div></div>
-    <div id="bottom">WASD / ARROWS <b>move</b> &nbsp;·&nbsp; E <b>interact</b> &nbsp;·&nbsp; R <b>restart</b></div>
+    <div id="bottom"><span id="travel">ON FOOT</span> WASD / ARROWS <b>move / steer</b> &nbsp;·&nbsp; SPACE <b>skiff</b> &nbsp;·&nbsp; E <b>interact</b> &nbsp;·&nbsp; R <b>restart</b></div>
     <div id="toast"></div>
   </div>
-  <div id="start"><div id="startcard"><div class="kicker">A TIDEBOUND TALE</div><h1>THE LAST<br>BEACON</h1><div class="sub">Some lights are worth finding your way home for.</div><p>Three pieces of a keeper's lens lie scattered across the outer islands. Follow the tide, find the old paths, and bring the coast back to life.</p><button id="begin">BEGIN YOUR VOYAGE</button><div class="keys">EXPLORE <span>W</span><span>A</span><span>S</span><span>D</span> &nbsp; CROSS THE WATER <span>SPACE</span></div></div></div>
+  <div id="start"><div id="startcard"><div class="kicker">A TIDEBOUND TALE</div><h1>THE LAST<br>BEACON</h1><div class="sub">Some lights are worth finding your way home for.</div><p>Three pieces of a keeper's lens lie scattered across the outer islands. Follow the tide, find the old paths, and bring the coast back to life.</p><button id="begin">BEGIN YOUR VOYAGE</button><div class="keys">EXPLORE <span>W</span><span>A</span><span>S</span><span>D</span> &nbsp; PRESS <span>SPACE</span> TO BEGIN · BOARD / BEACH NEAR SHORE</div></div></div>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

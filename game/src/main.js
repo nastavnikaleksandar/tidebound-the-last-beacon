@@ -1,4 +1,5 @@
 import { SIZE, places, drawWorld, onLand } from './world.js';
+import { SKIFF_MOORING, nearSkiff, canDisembark, moveSkiff, canWalkOnFoot, configureShotState } from './mechanics.js';
 
 const canvas = document.querySelector('#world');
 const ctx = canvas.getContext('2d', { alpha: false });
@@ -7,6 +8,7 @@ const ui = {
   quest: document.querySelector('#quest'), detail: document.querySelector('#detail'),
   tide: document.querySelector('#tide'), note: document.querySelector('#tidenote'), fill: document.querySelector('#fill'),
   target: document.querySelector('#target'), toast: document.querySelector('#toast'), steps: [...document.querySelectorAll('.step')],
+  travel: document.querySelector('#travel'),
 };
 const params = new URLSearchParams(location.search);
 const shot = params.get('shot');
@@ -14,7 +16,7 @@ const keys = new Set();
 let last = performance.now(), elapsed = 0, toastTimer = 0;
 
 function freshState() {
-  return { player: { x: 364, y: 435 }, started: false, stage: 0, shards: [false,false,false], lit: false, low: true, tideTime: 0 };
+  return { player: { x: 364, y: 435 }, skiff: { ...SKIFF_MOORING }, sailing: false, moving: false, heading: 0, started: false, stage: 0, shards: [false,false,false], lit: false, low: true, tideTime: 0 };
 }
 const state = freshState();
 
@@ -51,6 +53,7 @@ function setCopy() {
 
 function interact() {
   if (!state.started) return;
+  if (state.sailing) { announce('Beach the skiff before approaching the keeper or a lens.'); return; }
   const c = nearest();
   if (!c) { announce('Nothing close enough to answer. Follow the little gold glints.'); return; }
   if (c.kind === 'keeper') {
@@ -65,29 +68,25 @@ function interact() {
   setCopy();
 }
 
-function pathDistance(x,y,ax,ay,bx,by) {
-  const vx=bx-ax,vy=by-ay,wx=x-ax,wy=y-ay;
-  const t=Math.max(0,Math.min(1,(wx*vx+wy*vy)/(vx*vx+vy*vy)));
-  return Math.hypot(x-(ax+t*vx),y-(ay+t*vy));
-}
-
 function walkable(x,y) {
-  if (!state.low && ((x>490&&x<560&&y>425&&y<552)||(x>737&&x<812&&y>425&&y<580))) return false;
-  if (onLand(x,y)) return true;
-  if (pathDistance(x,y,475,420,530,317)<18) return true;
-  if (pathDistance(x,y,484,461,633,515)<20 && state.low) return true;
-  if (pathDistance(x,y,633,515,812,501)<20 && state.low) return true;
-  if (pathDistance(x,y,970,297,922,381)<20) return true;
-  if (pathDistance(x,y,922,381,896,410)<20) return true;
-  return false;
+  return canWalkOnFoot(x,y,state.low,onLand);
 }
 
 function move(dt) {
   if (!state.started) return;
+  state.moving=false;
   let dx=(keys.has('d')||keys.has('arrowright')?1:0)-(keys.has('a')||keys.has('arrowleft')?1:0);
   let dy=(keys.has('s')||keys.has('arrowdown')?1:0)-(keys.has('w')||keys.has('arrowup')?1:0);
   if (!dx && !dy) return;
-  const n=Math.hypot(dx,dy), speed=160;
+  const n=Math.hypot(dx,dy);
+  if (state.sailing) {
+    state.heading = Math.atan2(dy, dx);
+    state.moving=true;
+    state.skiff = moveSkiff(state.skiff, dx, dy, dt);
+    state.player = { ...state.skiff };
+    return;
+  }
+  const speed=160;
   dx=dx/n*speed*dt; dy=dy/n*speed*dt;
   const p=state.player;
   if(walkable(p.x+dx,p.y))p.x+=dx;
@@ -110,30 +109,37 @@ function render(now) {
   }
   move(dt);
   drawWorld(ctx,state,elapsed);
+  ui.travel.textContent=state.sailing?'SAILING · SKIFF':'ON FOOT';
+  ui.travel.classList.toggle('sailing',state.sailing);
   const pos=state.tideTime/28*100;ui.fill.style.width=`${Math.max(4,Math.min(100,pos))}%`;
   ui.tide.textContent=state.low?'EBB · LOW WATER':'FLOOD · HIGH WATER';
   ui.note.textContent=state.low?'The salt road is open':'The outer causeway is underwater';
   requestAnimationFrame(render);
 }
 
-function start() { state.started=true;ui.start.classList.add('hidden');setCopy(); }
+function start() { if(state.started)return;state.started=true;ui.start.classList.add('hidden');setCopy(); }
+function toggleSkiff() {
+  if (!state.started) { start(); return; }
+  if (state.sailing) {
+    if (!canDisembark(state.skiff.x,state.skiff.y,onLand)) { announce('Too far offshore to leave the skiff. Beach on an island first.'); return; }
+    state.sailing=false; announce('You step ashore. The skiff waits at the waterline.'); return;
+  }
+  if (!nearSkiff(state.player,state.skiff)) { announce('The skiff is moored at Greyhook harbour.'); return; }
+  state.sailing=true; state.player={...state.skiff}; announce('You board the skiff. Steer with WASD or the arrow keys.');
+}
 function restart() { Object.assign(state,freshState());ui.start.classList.remove('hidden');ui.toast.classList.remove('show');setCopy(); }
 ui.begin.addEventListener('click',start);
-window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='e'){interact();return;}if(k==='r'){restart();return;}if(k===' '){start();return;}keys.add(k);});
+window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(e.repeat&&k===' ')return;if(k==='e'){interact();return;}if(k==='r'){restart();return;}if(k===' '){toggleSkiff();return;}keys.add(k);});
 window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 window.addEventListener('blur',()=>keys.clear());window.addEventListener('resize',resize);
 
 // Deterministic capture states are normal game states with a known starting tide and progress.
 if (shot) {
-  state.started=shot!=='cover';ui.start.classList.toggle('hidden',state.started);
-  state.low=shot==='ebb'||shot==='cover';
-  state.tideTime=shot==='flood'?20:shot==='ebb'?5:0;
-  if(shot==='ebb'){state.stage=2;state.shards[0]=true;state.player={x:578,y:478};}
-  if(shot==='crossing'){state.stage=3;state.shards[0]=state.shards[1]=true;state.player={x:840,y:502};}
-  if(shot==='beacon'){state.stage=5;state.shards=[true,true,true];state.lit=true;state.player={x:1004,y:279};}
+  configureShotState(state,shot);
+  ui.start.classList.toggle('hidden',state.started);
   setCopy();
 }
 resize();requestAnimationFrame(render);
 
 // A read-only state contract makes browser checks report what the running game believes.
-window.__tidebound = Object.freeze({ snapshot: () => Object.freeze({ stage:state.stage, shards:[...state.shards], lit:state.lit, lowTide:state.low, player:{...state.player} }) });
+window.__tidebound = Object.freeze({ snapshot: () => Object.freeze({ stage:state.stage, shards:[...state.shards], lit:state.lit, lowTide:state.low, sailing:state.sailing, skiff:{...state.skiff}, player:{...state.player} }) });
