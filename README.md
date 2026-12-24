@@ -1,5 +1,11 @@
 # Tidebound: The Last Beacon
 
+[![make.fun · best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/nastavnikaleksandar/tidebound-the-last-beacon/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/nastavnikaleksandar/tidebound-the-last-beacon/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000?utm_source=github&utm_medium=readme&utm_campaign=best-open-world-game-20261224-0000)
+
+**Competition:** [Make the best open world game — $175 USDC](https://make.fun/bounty/best-open-world-game-20261224-0000)
+
 A compact archipelago adventure about reading the tide, finding three pieces of an old keeper's lens, and restoring Northlight. The world is drawn locally in canvas and runs without a build step or network access.
 
 ## Play
